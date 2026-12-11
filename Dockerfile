@@ -1,8 +1,11 @@
 # syntax=docker/dockerfile:1.7
-# Hanzo Build — the Vite SPA built once, served by hanzoai/spa.
+# Hanzo Build — native Go spa build, served by hanzoai/spa.
+FROM ghcr.io/hanzoai/spa:sha-957ce25@sha256:ab55798661b204872b84f679ffe6ef85d2840b4bf04151fa121b87f33de0aec9 AS spa
+
 FROM node:24-alpine AS build
 WORKDIR /build
 ENV CI=true PNPM_HOME=/pnpm PATH=$PNPM_HOME:$PATH
+COPY --from=spa /spa /usr/local/bin/spa
 RUN corepack enable && corepack prepare pnpm@11.24.0 --activate
 
 # Manifests first so a source edit re-runs the build and not the resolve.
@@ -17,24 +20,19 @@ RUN corepack enable && corepack prepare pnpm@11.24.0 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-COPY tsconfig.json vite.config.ts index.html ./
+COPY tsconfig.json index.html ./
 COPY src src
 
-# `pnpm build` is `tsc --noEmit` && `vite build`, so the typecheck is part of
+# `pnpm build` is `tsc --noEmit && spa build`, so the typecheck is part of
 # the image.
-#
-# `&&`, not `;`: with `;` the RUN carries the status of the LAST command and a
-# failed build would be masked. A vite build that emits nothing still exits 0,
-# which is what the file tests are for.
 RUN pnpm build \
  && [ -s dist/index.html ] \
+ && [ -s dist/404.html ] \
  && [ -d dist/assets ]
 
 # hanzoai/spa, not hanzoai/static, and not a webserver of our own: this is a
 # client-routed SPA, so it needs index.html served for every path.
-# hanzoai/static defaults to `Content-Security-Policy: default-src 'none'`,
-# which blocks the bundle the page loads and leaves a blank screen.
 # Defaults: PORT=3000, ROOT=/public.
-FROM ghcr.io/hanzoai/spa:1.4.11
+FROM ghcr.io/hanzoai/spa:sha-957ce25@sha256:ab55798661b204872b84f679ffe6ef85d2840b4bf04151fa121b87f33de0aec9
 COPY --from=build /build/dist /public
 EXPOSE 3000
