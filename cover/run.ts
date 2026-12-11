@@ -44,14 +44,14 @@ function free(): Promise<number> {
 
 /** The dev server on `port`, once it answers. */
 async function serve(port: number): Promise<ChildProcess> {
-  const vite = spawn(bin('vite'), ['--port', String(port), '--strictPort'], { stdio: 'ignore' })
+  const srv = spawn('spa', ['dev', '-port', String(port), '-api', 'https://api.hanzo.ai'], { stdio: 'ignore' })
   for (let i = 0; i < 120; i++) {
-    if (vite.exitCode !== null) throw new Error(`vite exited with ${vite.exitCode}`)
+    if (srv.exitCode !== null) throw new Error(`spa dev exited with ${srv.exitCode}`)
     const up = await fetch(`http://localhost:${port}/`).then((r) => r.ok, () => false)
-    if (up) return vite
+    if (up) return srv
     await new Promise((r) => setTimeout(r, 250))
   }
-  vite.kill()
+  srv.kill()
   throw new Error(`the dev server did not answer on ${port}`)
 }
 

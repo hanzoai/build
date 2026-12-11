@@ -12,11 +12,11 @@
     "@hanzo/dev": "^4.1.0"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "spa dev -port 3200 -api https://api.hanzo.ai",
+    "build": "tsc --noEmit && spa build -root . -out dist -title 'Hanzo Build'",
     "build:lib": "rm -rf lib && tsc -p tsconfig.lib.json",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview",
+    "preview": "ROOT=./dist PORT=3200 spa",
     "test": "vitest run",
     "e2e": "HANZO_E2E=1 vitest run src/e2e",
     "prepack": "pnpm run build:lib",
@@ -30,7 +30,6 @@
     "@hanzo/i18n": "catalog:",
     "@hanzo/iam": "catalog:",
     "@hanzo/ui": "catalog:",
-    "@hanzo/vite": "catalog:",
     "@hanzo/voice": "catalog:",
     "@hanzogui/lucide-icons-2": "catalog:",
     "@hanzogui/next-theme": "catalog:",
@@ -38,7 +37,6 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "catalog:",
     "monocart-coverage-reports": "catalog:",
     "next-themes": "catalog:",
     "react": "catalog:",
@@ -47,7 +45,6 @@
     "react-native-web": "catalog:",
     "react-router": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
     "vitest": "catalog:"
   },
   "exports": {

@@ -1,4 +1,4 @@
-# Hanzo CI/CD — build. All real config is here; .hanzo/workflows/cicd.yml is
+# Hanzo CI/CD — build. All real config is here; .github/workflows/cicd.yml is
 # triggers and an import of hanzoai/ci.
 
 test:
@@ -13,13 +13,21 @@ test:
 
   # Verbatim the build line the image runs, run before there is an image, so a
   # break arrives in a minute instead of after a full layer stack. `pnpm build`
-  # is `tsc --noEmit` then `vite build`. A vite build that emits nothing still
-  # exits 0, hence the file tests.
+  # is `tsc --noEmit` then `spa build`.
   - name: build
     run: |
       set -e
+      if ! command -v spa >/dev/null 2>&1; then
+        mkdir -p "$HOME/.local/bin"
+        cid=$(docker create ghcr.io/hanzoai/spa:sha-957ce25@sha256:ab55798661b204872b84f679ffe6ef85d2840b4bf04151fa121b87f33de0aec9)
+        docker cp "$cid:/spa" "$HOME/.local/bin/spa"
+        docker rm "$cid" >/dev/null
+        chmod +x "$HOME/.local/bin/spa"
+        export PATH="$HOME/.local/bin:$PATH"
+      fi
       pnpm build
       test -s dist/index.html
+      test -s dist/404.html
       test -d dist/assets
 
 # Nothing is published: the builder is used at hanzo.ai (its Dev mode), and
