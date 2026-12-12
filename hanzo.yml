@@ -19,7 +19,7 @@ test:
       set -e
       if ! command -v spa >/dev/null 2>&1; then
         mkdir -p "$HOME/.local/bin"
-        cid=$(docker create ghcr.io/hanzoai/spa:sha-957ce25@sha256:ab55798661b204872b84f679ffe6ef85d2840b4bf04151fa121b87f33de0aec9)
+        cid=$(docker create ghcr.io/hanzoai/spa:sha-ba7e21c@sha256:c6c95dd0c19ccbfcb5d97e025a1f0b0047b519f836c5d7e580c9fc77d16f62b3)
         docker cp "$cid:/spa" "$HOME/.local/bin/spa"
         docker rm "$cid" >/dev/null
         chmod +x "$HOME/.local/bin/spa"
